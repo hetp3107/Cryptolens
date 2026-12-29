@@ -191,7 +191,11 @@ async function load() {
     volume.setData(volumeData);
     latestCandleTime = candleData[candleData.length - 1].time;
     setPrice(candleData[candleData.length - 1].close);
-    chart.timeScale().fitContent();
+    // Keep the full requested 30-day window visible on first load, including on narrow mobile screens.
+    chart.timeScale().setVisibleRange({
+      from: Math.floor(targetStart / 1000),
+      to: Math.floor(Date.now() / 1000)
+    });
     feedEl.textContent = 'Loaded ' + candleData.length.toLocaleString() + ' historical candles · connecting live stream…';
     connectStream(myGeneration);
   } catch (error) {
