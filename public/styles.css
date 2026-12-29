@@ -13,3 +13,11 @@
 .analysis-note b{color:var(--cyan);font-size:13px}
 .analysis-updated{font-size:10px;color:var(--muted);margin:12px 0 0}
 @media(max-width:700px){.analysis{padding:15px}.analysis-grid{grid-template-columns:1fr}.analysis-heading{align-items:flex-start;flex-direction:column}.analysis-heading h2{font-size:19px}}
+
+.chart-actions{display:flex;align-items:center;gap:14px}
+.fullscreen-button{background:#172438;color:var(--text);border:1px solid #34445b;border-radius:8px;padding:8px 12px;font:600 12px inherit;cursor:pointer}
+.fullscreen-button:hover{border-color:var(--cyan);color:var(--cyan)}
+.chartcard:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;padding:18px;border:0;border-radius:0;background:#0d1522;display:flex;flex-direction:column}
+.chartcard:fullscreen #chart{height:calc(100vh - 125px);min-height:220px;flex:1;margin-top:12px}
+.chartcard:fullscreen .chartfoot{margin-top:10px}
+@media(max-width:700px){.chart-actions{gap:8px}.fullscreen-button{padding:8px 9px;font-size:11px}.chartcard:fullscreen{padding:12px}.chartcard:fullscreen #chart{height:calc(100vh - 115px)}}
