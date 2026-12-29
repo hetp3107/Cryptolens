@@ -55,3 +55,5 @@
 .size-calc-result strong{display:block;margin-top:7px;font-size:15px;overflow-wrap:anywhere}
 .size-calc-message{color:var(--muted);font-size:10px;line-height:1.6;margin:10px 0 0}
 @media(max-width:760px){.size-calc-fields{grid-template-columns:1fr 1fr}.size-calc-result{grid-template-columns:1fr}.size-calc-result strong{font-size:14px}}
+
+.size-calc-live{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid #294b59;border-radius:9px;background:#0a1924}.size-calc-live>div{display:grid;gap:5px}.size-calc-live span{color:var(--muted);font-size:9px;letter-spacing:.8px}.size-calc-live strong{font-size:17px;font-variant-numeric:tabular-nums}.size-calc-live small{margin-left:auto;color:var(--muted);font-size:10px}@media(max-width:600px){.size-calc-live{gap:14px}.size-calc-live small{width:100%;margin-left:0}}
