@@ -398,7 +398,7 @@ load();
     }else if(d.type==='vertical'){
       add('line',{...common,x1,y1:0,x2:x1,y2:layer.clientHeight});
     }else if(d.type==='rectangle'){
-      add('rect',{...common,x:Math.min(x1,x2),y:Math.min(y1,y2),width:Math.max(1,Math.abs(x2-x1)),height:Math.max(1,Math.abs(y2-y1))});
+      add('rect',{...common,class:'drawing-shape drawing-rectangle'+(isSelected?' selected':''),style:'fill:'+stroke+';fill-opacity:0.22',x:Math.min(x1,x2),y:Math.min(y1,y2),width:Math.max(1,Math.abs(x2-x1)),height:Math.max(1,Math.abs(y2-y1))});
     }else if(d.type==='brush'){
       const pts=(d.points||[]).map(xy).filter(Boolean).map(p=>p.x+','+p.y).join(' ');
       if(pts)add('polyline',{...common,points:pts,'stroke-linecap':'round','stroke-linejoin':'round'});
