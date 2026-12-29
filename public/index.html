@@ -15,4 +15,42 @@
   <div class="analysis-note"><b>How to read this</b><span>Indicators can conflict, lag, or behave differently across timeframes. No confidence score or outcome is inferred from these measurements.</span></div>
   <p class="analysis-updated" id="analysisUpdated">Analysis updates when market candles change.</p>
 </section>
-<section class="insights"><article><span class="number">01</span><h3>Observe trend</h3><p>Look at the sequence of highs and lows. A chart alone cannot establish what happens next.</p></article><article><span class="number">02</span><h3>Compare timeframes</h3><p>Switch intervals to see how the same market movement appears at different scales.</p></article><article><span class="number">03</span><h3>Question uncertainty</h3><p>News, liquidity, volatility and data interruptions can change the picture. Avoid treating patterns as guarantees.</p></article></section><footer>CryptoLens AI · Educational chart viewer · Not financial advice · No trading functionality</footer></main><script src="/app.js?v=rectangle-fill-colours-20261229"></script></body></html>
+
+<section class="feature-section" id="cryptoNews">
+  <div class="feature-heading"><div><p class="eyebrow">MARKET UPDATES</p><h2>Crypto news</h2><p class="feature-sub">Recent headlines from external publishers. Read the original source for context.</p></div><button id="refreshNews" class="feature-button" type="button">↻ Refresh news</button></div>
+  <div id="newsList" class="news-list"><p class="empty-state">Loading recent headlines…</p></div>
+  <p class="disclaimer">Headlines are informational and may be delayed. CryptoLens does not endorse articles or provide trading advice.</p>
+</section>
+<section class="feature-section" id="paperTrading">
+  <div class="feature-heading"><div><p class="eyebrow">PRACTICE WORKSPACE</p><h2>Paper trading</h2><p class="feature-sub">A local-only simulation using virtual USDT and public market prices. No real funds or exchange account.</p></div><span class="practice-pill">SIMULATION ONLY</span></div>
+  <div id="paperSetup" class="paper-setup">
+    <h3>Create your practice profile</h3><p>Choose a display name and starting virtual balance to open your practice account.</p>
+    <form id="paperSetupForm" class="paper-form">
+      <label>Display name<input id="paperName" type="text" maxlength="32" autocomplete="nickname" placeholder="Enter your name" required></label>
+      <label>Starting virtual funds (USDT)<input id="paperFunds" type="number" min="10" max="100000000" step="1" value="10000" required></label>
+      <button class="feature-button primary" type="submit">Open practice account</button>
+    </form>
+    <small>Your profile and practice history stay in this browser on this device. This is not a real brokerage or exchange account.</small>
+  </div>
+  <div id="paperDesk" class="paper-desk" hidden>
+    <div class="paper-welcome"><div><span class="analysis-label">PRACTICE ACCOUNT</span><h3>Welcome, <span id="paperUserName"></span></h3></div><button id="resetPaper" class="feature-button subtle" type="button">Reset practice account</button></div>
+    <div class="paper-stats">
+      <article><span>VIRTUAL CASH</span><strong id="paperCash">—</strong></article>
+      <article><span>PORTFOLIO VALUE</span><strong id="paperValue">—</strong></article>
+      <article><span>SIMULATED P/L</span><strong id="paperPnl">—</strong></article>
+    </div>
+    <div class="paper-order">
+      <div><h3>Practice order</h3><p id="paperMarketPrice">Waiting for public market price…</p></div>
+      <label>Market<select id="paperSymbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
+      <label>Virtual amount (USDT)<input id="paperOrderAmount" type="number" min="1" step="0.01" value="100"></label>
+      <div class="paper-order-actions"><button id="paperBuy" class="feature-button primary" type="button">Simulate buy</button><button id="paperSell" class="feature-button" type="button">Simulate sell</button></div>
+      <p id="paperMessage" class="paper-message" aria-live="polite">Orders are simulated at the latest displayed public price; actual fills and fees may differ.</p>
+    </div>
+    <div class="paper-holdings"><h3>Practice holdings</h3><div id="paperHoldings"></div></div>
+    <div class="paper-history"><h3>Practice history</h3><div id="paperHistory"></div></div>
+  </div>
+</section>
+<div id="paperQuoteModal" class="quote-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
+  <div class="quote-card"><div class="quote-sparkle" aria-hidden="true">✦</div><p class="eyebrow">YOUR PRACTICE JOURNEY STARTS</p><h2 id="quoteTitle">Practice with patience.</h2><p id="quoteText">“Small steps, repeated with care, build lasting understanding.”</p><button id="closeQuote" class="feature-button primary" type="button">Let’s learn</button></div>
+</div>
+<section class="insights"><article><span class="number">01</span><h3>Observe trend</h3><p>Look at the sequence of highs and lows. A chart alone cannot establish what happens next.</p></article><article><span class="number">02</span><h3>Compare timeframes</h3><p>Switch intervals to see how the same market movement appears at different scales.</p></article><article><span class="number">03</span><h3>Question uncertainty</h3><p>News, liquidity, volatility and data interruptions can change the picture. Avoid treating patterns as guarantees.</p></article></section><footer>CryptoLens AI · Educational chart viewer · Not financial advice · No trading functionality</footer></main><script src="/app.js?v=rectangle-fill-colours-20261229"></script><script src="/features.js?v=news-paper-20261229"></script></body></html>
