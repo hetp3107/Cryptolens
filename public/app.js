@@ -125,29 +125,45 @@ async function load() {
   feedEl.textContent = 'Loading historical candles…';
   changeEl.textContent = 'Waiting for live updates';
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
   try {
-    const query = '?symbol=' + encodeURIComponent(symbol) +
-      '&interval=' + encodeURIComponent(interval) + '&limit=1000';
     const endpoints = [
       'https://data-api.binance.vision/api/v3/klines',
       'https://api.binance.com/api/v3/klines',
       'https://api1.binance.com/api/v3/klines',
       'https://api2.binance.com/api/v3/klines'
     ];
+    const monthMs = 30 * 24 * 60 * 60 * 1000;
+    const intervalMs = { '15m': 15 * 60 * 1000, '1h': 60 * 60 * 1000, '4h': 4 * 60 * 60 * 1000 }[interval];
+    const targetStart = Date.now() - monthMs;
     let rows = null;
     let lastFetchError = null;
     for (const endpoint of endpoints) {
       try {
-        const response = await fetch(endpoint + query, {
-          signal: controller.signal, cache: 'no-store'
-        });
-        if (!response.ok) throw new Error('Market data request failed (' + response.status + ')');
-        const data = await response.json();
-        if (!Array.isArray(data) || data.length === 0) {
-          throw new Error('No historical candles returned for ' + symbol);
+        const collected = [];
+        let cursor = targetStart;
+        for (let page = 0; page < 5; page++) {
+          const query = '?symbol=' + encodeURIComponent(symbol) +
+            '&interval=' + encodeURIComponent(interval) +
+            '&startTime=' + Math.floor(cursor) + '&limit=1000';
+          const response = await fetch(endpoint + query, {
+            signal: controller.signal, cache: 'no-store'
+          });
+          if (!response.ok) throw new Error('Market data request failed (' + response.status + ')');
+          const data = await response.json();
+          if (!Array.isArray(data) || data.length === 0) {
+            if (collected.length) break;
+            throw new Error('No historical candles returned for ' + symbol);
+          }
+          collected.push(...data);
+          if (data.length < 1000) break;
+          const nextCursor = Number(data[data.length - 1][0]) + intervalMs;
+          if (!Number.isFinite(nextCursor) || nextCursor <= cursor) break;
+          cursor = nextCursor;
+          if (cursor >= Date.now()) break;
         }
-        rows = data;
+        if (!collected.length) throw new Error('No historical candles returned for ' + symbol);
+        rows = collected;
         break;
       } catch (error) {
         lastFetchError = error;
