@@ -16,6 +16,36 @@ const volume = chart.addHistogramSeries({
   scaleMargins: { top: 0.82, bottom: 0 }
 });
 
+
+const fullscreenButton = document.getElementById('fullscreenChart');
+const chartCard = document.querySelector('.chartcard');
+
+function syncFullscreenControl() {
+  const isFullscreen = document.fullscreenElement === chartCard;
+  fullscreenButton.textContent = isFullscreen ? '✕ Exit full screen' : '⛶ Full screen';
+  fullscreenButton.setAttribute('aria-label', isFullscreen ? 'Exit chart full screen' : 'Open chart in full screen');
+  requestAnimationFrame(() => chart.applyOptions({
+    width: chartEl.clientWidth,
+    height: chartEl.clientHeight
+  }));
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === chartCard) {
+      await document.exitFullscreen();
+    } else if (chartCard.requestFullscreen) {
+      await chartCard.requestFullscreen();
+    } else {
+      feedEl.textContent = 'Full-screen mode is not supported by this browser.';
+    }
+  } catch (error) {
+    feedEl.textContent = 'Could not open full-screen mode. Check browser permissions.';
+    console.warn('Chart fullscreen request was not completed', error);
+  }
+});
+document.addEventListener('fullscreenchange', syncFullscreenControl);
+
 let symbol = 'BTCUSDT';
 let interval = '15m';
 let socket = null;
