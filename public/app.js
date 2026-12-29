@@ -127,11 +127,34 @@ async function load() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const url = 'https://api.binance.com/api/v3/klines?symbol=' +
-      encodeURIComponent(symbol) + '&interval=' + encodeURIComponent(interval) + '&limit=240';
-    const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-    if (!response.ok) throw new Error('Market data request failed (' + response.status + ')');
-    const rows = await response.json();
+    const query = '?symbol=' + encodeURIComponent(symbol) +
+      '&interval=' + encodeURIComponent(interval) + '&limit=1000';
+    const endpoints = [
+      'https://data-api.binance.vision/api/v3/klines',
+      'https://api.binance.com/api/v3/klines',
+      'https://api1.binance.com/api/v3/klines',
+      'https://api2.binance.com/api/v3/klines'
+    ];
+    let rows = null;
+    let lastFetchError = null;
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint + query, {
+          signal: controller.signal, cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('Market data request failed (' + response.status + ')');
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('No historical candles returned for ' + symbol);
+        }
+        rows = data;
+        break;
+      } catch (error) {
+        lastFetchError = error;
+        if (controller.signal.aborted) throw error;
+      }
+    }
+    if (!rows) throw lastFetchError || new Error('All historical market-data endpoints failed');
     if (myGeneration !== generation) return;
     if (!Array.isArray(rows) || rows.length === 0) throw new Error('No candle data was returned');
     const validRows = rows.filter(row => Array.isArray(row) && row.length >= 6);
@@ -153,14 +176,14 @@ async function load() {
     latestCandleTime = candleData[candleData.length - 1].time;
     setPrice(candleData[candleData.length - 1].close);
     chart.timeScale().fitContent();
-    feedEl.textContent = 'Historical candles loaded · connecting live stream…';
+    feedEl.textContent = 'Loaded ' + candleData.length.toLocaleString() + ' historical candles · connecting live stream…';
     connectStream(myGeneration);
   } catch (error) {
     if (myGeneration !== generation) return;
     status('Market feed unavailable', 'error');
     feedEl.textContent = error.name === 'AbortError'
-      ? 'Market data request timed out. Check your connection and retry.'
-      : 'Could not load live data. The public data provider may be unavailable.';
+      ? 'Historical data request timed out. Check your connection and retry.'
+      : 'Could not load ' + symbol + ' historical candles. ' + (error.message || 'The public data provider may be unavailable.');
     priceEl.textContent = '—';
     changeEl.textContent = 'No current price';
     console.error('CryptoLens market data error:', error);
