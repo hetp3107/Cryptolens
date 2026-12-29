@@ -41,6 +41,7 @@
     </div>
     <section class="size-calculator" id="positionSizeCalculator" aria-labelledby="sizeCalcTitle">
       <div><span class="analysis-label">EDUCATIONAL · PAPER ONLY</span><h3 id="sizeCalcTitle">Position-size calculator</h3><p>Estimate a hypothetical BTC/ETH quantity from a balance and example prices. This is a learning estimate, not a trade recommendation.</p></div>
+      <div class="size-calc-live" aria-live="polite"><div><span>LIVE MARKET PRICE</span><strong id="sizeCalcLivePrice">Waiting for live data…</strong></div><div><span>24H CHANGE</span><strong id="sizeCalcLiveChange">—</strong></div><small id="sizeCalcLiveUpdated">Public Binance spot data · refreshes automatically</small></div>
       <div class="size-calc-fields">
         <label>Practice market<select id="sizeCalcSymbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
         <label>Balance (<span class="sizeCalcCurrency">USD</span>)<input id="sizeCalcBalance" type="number" min="0" step="0.01" value="10000"></label>
