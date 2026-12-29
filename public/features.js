@@ -31,7 +31,7 @@ function updateSizeCalc(){
  const riskUsd=bal/rate*(risk/100),distance=Math.abs(entry-stop);
  if(!Number.isFinite(bal)||bal<=0||!Number.isFinite(risk)||risk<=0||risk>100||!Number.isFinite(entry)||!Number.isFinite(stop)||entry<=0||stop<=0||distance<=0){
   $('sizeCalcQuantity').textContent='—';$('sizeCalcNotional').textContent='—';$('sizeCalcRiskAmount').textContent='—';
-  $('sizeCalcMessage').textContent='Enter a positive virtual balance, risk percentage from 0.01 to 100, and two different positive example prices.';return;
+  $('sizeCalcMessage').textContent='Enter a positive balance, risk percentage from 0.01 to 100, and two different positive example prices.';return;
  }
  const quantity=riskUsd/distance,notional=quantity*entry;
  $('sizeCalcQuantity').textContent=quantity.toFixed(8)+' '+sym.replace('USDT','');
