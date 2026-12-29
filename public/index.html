@@ -39,6 +39,18 @@
       <article><span>PORTFOLIO VALUE</span><strong id="paperValue">—</strong></article>
       <article><span>SIMULATED P/L</span><strong id="paperPnl">—</strong></article>
     </div>
+    <section class="size-calculator" aria-labelledby="sizeCalcTitle">
+      <div><span class="analysis-label">EDUCATIONAL · PAPER ONLY</span><h3 id="sizeCalcTitle">Position-size calculator</h3><p>Estimate a hypothetical BTC/ETH quantity from virtual cash and example prices. This is a learning estimate, not a trade recommendation.</p></div>
+      <div class="size-calc-fields">
+        <label>Practice market<select id="sizeCalcSymbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
+        <label>Virtual balance (<span class="sizeCalcCurrency">USD</span>)<input id="sizeCalcBalance" type="number" min="0" step="0.01" value="10000"></label>
+        <label>Hypothetical risk (%)<input id="sizeCalcRisk" type="number" min="0.01" max="100" step="0.01" value="1"></label>
+        <label>Example entry price (USDT)<input id="sizeCalcEntry" type="number" min="0.00000001" step="any" placeholder="Enter price"></label>
+        <label>Example stop price (USDT)<input id="sizeCalcStop" type="number" min="0.00000001" step="any" placeholder="Enter price"></label>
+      </div>
+      <div class="size-calc-result" aria-live="polite"><div><span>HYPOTHETICAL QUANTITY</span><strong id="sizeCalcQuantity">—</strong></div><div><span>NOTIONAL VALUE</span><strong id="sizeCalcNotional">—</strong></div><div><span>RISK AMOUNT</span><strong id="sizeCalcRiskAmount">—</strong></div></div>
+      <p id="sizeCalcMessage" class="size-calc-message">Enter two different example prices. The estimate assumes the entire distance between them is the hypothetical per-unit loss and excludes fees, slippage and leverage.</p>
+    </section>
     <div class="paper-order">
       <div><h3>Practice order</h3><p id="paperMarketPrice">Waiting for public market price…</p></div>
       <label>Market<select id="paperSymbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
