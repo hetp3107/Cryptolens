@@ -39,6 +39,83 @@ function status(message, state = 'waiting') {
   statusDot.style.background = colors[state] || colors.waiting;
   statusDot.style.boxShadow = '0 0 12px ' + (colors[state] || colors.waiting);
 }
+
+let historicalCandles = [];
+
+function average(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : NaN;
+}
+function sma(values, period) {
+  return values.length >= period ? average(values.slice(-period)) : NaN;
+}
+function calculateRsi(closes, period = 14) {
+  if (closes.length <= period) return NaN;
+  let gains = 0, losses = 0;
+  for (let i = closes.length - period; i < closes.length; i++) {
+    const delta = closes[i] - closes[i - 1];
+    if (delta > 0) gains += delta;
+    else losses -= delta;
+  }
+  if (losses === 0) return gains === 0 ? 50 : 100;
+  const rs = (gains / period) / (losses / period);
+  return 100 - (100 / (1 + rs));
+}
+function calculateAtr(data, period = 14) {
+  if (data.length <= period) return NaN;
+  const ranges = [];
+  for (let i = 1; i < data.length; i++) {
+    const current = data[i], previous = data[i - 1];
+    ranges.push(Math.max(current.high - current.low,
+      Math.abs(current.high - previous.close),
+      Math.abs(current.low - previous.close)));
+  }
+  return average(ranges.slice(-period));
+}
+function renderLearningAnalysis(data) {
+  if (!Array.isArray(data) || data.length < 20) return;
+  const closes = data.map(item => item.close);
+  const latest = data[data.length - 1];
+  const fast = sma(closes, 20);
+  const slow = sma(closes, 50);
+  const rsi = calculateRsi(closes);
+  const atr = calculateAtr(data);
+  const avgVolume = average(data.slice(-20).map(item => item.volume || 0));
+  const recentVolume = latest.volume || 0;
+  const volumeRatio = avgVolume > 0 ? recentVolume / avgVolume : NaN;
+
+  const trendValue = document.getElementById('trendValue');
+  const trendDetail = document.getElementById('trendDetail');
+  if (Number.isFinite(slow)) {
+    trendValue.textContent = fast > slow ? '20-period average above 50-period' :
+      fast < slow ? '20-period average below 50-period' : 'Averages are close';
+    trendDetail.textContent = '20-period: ' + fmt(fast) + ' · 50-period: ' + fmt(slow) +
+      '. This describes recent average-price alignment, not a forecast.';
+  } else {
+    trendValue.textContent = 'Short history available';
+    trendDetail.textContent = 'More candles are needed to compare the 20- and 50-period averages.';
+  }
+
+  document.getElementById('rsiValue').textContent = Number.isFinite(rsi) ? rsi.toFixed(1) : '—';
+  document.getElementById('rsiDetail').textContent = !Number.isFinite(rsi) ? 'Not enough candles yet.' :
+    rsi >= 70 ? 'Recent upward momentum is relatively strong by this indicator; it is not a timing signal.' :
+    rsi <= 30 ? 'Recent downward momentum is relatively strong by this indicator; it is not a timing signal.' :
+    'Within the commonly observed middle range; RSI can remain here while prices move.';
+
+  document.getElementById('atrValue').textContent = Number.isFinite(atr) ?
+    fmt(atr) + ' USDT' : '—';
+  document.getElementById('atrDetail').textContent = Number.isFinite(atr) && latest.close > 0 ?
+    'Average true range is about ' + (atr / latest.close * 100).toFixed(2) +
+    '% of the latest close over the recent 14-candle calculation.' : 'Not enough candles yet.';
+
+  document.getElementById('volumeValue').textContent = Number.isFinite(volumeRatio) ?
+    volumeRatio.toFixed(2) + '× recent average' : '—';
+  document.getElementById('volumeDetail').textContent = Number.isFinite(volumeRatio) ?
+    'Latest candle volume compared with the mean of the last 20 candles. Volume alone does not explain direction.' :
+    'Waiting for usable volume history.';
+  document.getElementById('analysisUpdated').textContent =
+    'Updated ' + new Date().toLocaleTimeString() + ' · ' + data.length + ' candles considered';
+}
+
 function setPrice(value) {
   priceEl.textContent = fmt(value);
 }
@@ -92,6 +169,10 @@ function connectStream(myGeneration) {
       lastMessageAt = Date.now();
       latestCandleTime = Math.max(latestCandleTime, item.time);
       candles.update(item);
+      const existingIndex = historicalCandles.findIndex(row => row.time === item.time);
+      if (existingIndex >= 0) historicalCandles[existingIndex] = item;
+      else historicalCandles.push(item);
+      renderLearningAnalysis(historicalCandles);
       volume.update({
         time: item.time, value: Number(k.v),
         color: item.close >= item.open ? '#286b67' : '#793b4a'
@@ -187,8 +268,10 @@ async function load() {
     if (!candleData.length || candleData.length !== volumeData.length) {
       throw new Error('Market data contained invalid candles');
     }
+    historicalCandles = candleData.slice();
     candles.setData(candleData);
     volume.setData(volumeData);
+    renderLearningAnalysis(historicalCandles);
     latestCandleTime = candleData[candleData.length - 1].time;
     setPrice(candleData[candleData.length - 1].close);
     // Keep the full requested 30-day window visible on first load, including on narrow mobile screens.
