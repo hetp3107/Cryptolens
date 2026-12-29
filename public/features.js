@@ -23,6 +23,28 @@ function place(side){if(!account)return;const symbol=$('paperSymbol').value;cons
 $('paperBuy').addEventListener('click',()=>place('BUY'));$('paperSell').addEventListener('click',()=>place('SELL'));
 $('paperDisplayCurrency').addEventListener('change',()=>{if(account){account.currency=$('paperDisplayCurrency').value;save();render();}});
 $('symbol').addEventListener('change',()=>{if(account)render();});const observer=new MutationObserver(()=>{if(account)render();});observer.observe($('price'),{childList:true,characterData:true,subtree:true});$('paperSymbol').addEventListener('change',()=>{if(account){$('symbol').value=$('paperSymbol').value;$('symbol').dispatchEvent(new Event('change'));render();}});
+
+function updateSizeCalc(){
+ const sym=$('sizeCalcSymbol').value,bal=Number($('sizeCalcBalance').value),risk=Number($('sizeCalcRisk').value),entry=Number($('sizeCalcEntry').value),stop=Number($('sizeCalcStop').value);
+ const code=currency(),rate=rates[code]||1;
+ document.querySelectorAll('.sizeCalcCurrency').forEach(el=>el.textContent=code);
+ const riskUsd=bal/rate*(risk/100),distance=Math.abs(entry-stop);
+ if(!Number.isFinite(bal)||bal<=0||!Number.isFinite(risk)||risk<=0||risk>100||!Number.isFinite(entry)||!Number.isFinite(stop)||entry<=0||stop<=0||distance<=0){
+  $('sizeCalcQuantity').textContent='—';$('sizeCalcNotional').textContent='—';$('sizeCalcRiskAmount').textContent='—';
+  $('sizeCalcMessage').textContent='Enter a positive virtual balance, risk percentage from 0.01 to 100, and two different positive example prices.';return;
+ }
+ const quantity=riskUsd/distance,notional=quantity*entry;
+ $('sizeCalcQuantity').textContent=quantity.toFixed(8)+' '+sym.replace('USDT','');
+ $('sizeCalcNotional').textContent=money(notional);
+ $('sizeCalcRiskAmount').textContent=money(riskUsd);
+ $('sizeCalcMessage').textContent='Illustrative result only. Assumes a linear USDT quote and the full entry-to-stop distance as per-unit loss; excludes fees, slippage, funding, leverage and execution differences.';
+}
+['sizeCalcSymbol','sizeCalcBalance','sizeCalcRisk','sizeCalcEntry','sizeCalcStop'].forEach(id=>$(id).addEventListener('input',updateSizeCalc));
+$('sizeCalcSymbol').addEventListener('change',()=>{const p=currentPrice($('sizeCalcSymbol').value);if(Number.isFinite(p))$('sizeCalcEntry').value=p;updateSizeCalc();});
+$('paperDisplayCurrency').addEventListener('change',()=>{if(account){account.currency=$('paperDisplayCurrency').value;save();render();updateSizeCalc();}});
+const sizeCalcPriceObserver=new MutationObserver(()=>{const sym=$('sizeCalcSymbol').value;if(!$('sizeCalcEntry').value){const p=currentPrice(sym);if(Number.isFinite(p))$('sizeCalcEntry').value=p;}});
+sizeCalcPriceObserver.observe($('price'),{childList:true,characterData:true,subtree:true});
+
 loadAccount();
 loadRates();refreshPrices();setInterval(refreshPrices,15000);setInterval(loadRates,3600000);
 })();
